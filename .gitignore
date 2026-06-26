@@ -1,0 +1,32 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+*.eggs/
+.python-version
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Distribution / packaging
+build/
+dist/
+*.egg
+*.whl
+
+# IDEs and editors
+.vscode/
+.idea/
+
+# Environment variables
+*.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

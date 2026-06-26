@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub 仓库体检工具</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 头部 -->
+<header class="header">
+  <h1>🏥 GitHub 仓库体检工具</h1>
+  <p class="subtitle">多 Agent 协作 · 代码审计 + 产品价值 → 综合报告</p>
+</header>
+
+<!-- 输入区域 -->
+<section class="input-section">
+  <div class="input-group">
+    <input
+      id="repoUrl"
+      type="text"
+      placeholder="输入 GitHub 仓库 URL，如 https://github.com/facebook/react"
+      autocomplete="off"
+    />
+    <button id="analyzeBtn" onclick="startAnalysis()">🔍 开始体检</button>
+  </div>
+  <div class="example-hints">
+    <span>试试：</span>
+    <a href="#" onclick="fillExample('https://github.com/tiangolo/fastapi')">FastAPI</a>
+    <a href="#" onclick="fillExample('https://github.com/vuejs/core')">Vue.js</a>
+    <a href="#" onclick="fillExample('https://github.com/yt-dlp/yt-dlp')">yt-dlp</a>
+  </div>
+</section>
+
+<!-- 进度与思考过程 -->
+<section id="progressSection" class="progress-section hidden">
+  <h2>📊 分析进度</h2>
+  <div id="progressBar" class="progress-bar">
+    <div class="progress-fill"></div>
+  </div>
+  <div id="phaseLabel" class="phase-label">准备中…</div>
+
+  <!-- Agent 并行面板 -->
+  <div class="agent-panels">
+    <div class="agent-panel" id="panelA">
+      <div class="panel-header">
+        <span class="agent-icon">🔬</span>
+        <span>代码审计 Agent</span>
+        <span class="status-dot" id="statusA"></span>
+      </div>
+      <pre class="agent-stream" id="streamA"></pre>
+    </div>
+    <div class="agent-panel" id="panelB">
+      <div class="panel-header">
+        <span class="agent-icon">📦</span>
+        <span>产品价值 Agent</span>
+        <span class="status-dot" id="statusB"></span>
+      </div>
+      <pre class="agent-stream" id="streamB"></pre>
+    </div>
+  </div>
+
+  <div class="judge-panel" id="panelC">
+    <div class="panel-header">
+      <span class="agent-icon">⚖️</span>
+      <span>总分裁判 Agent</span>
+      <span class="status-dot" id="statusC"></span>
+    </div>
+    <pre class="agent-stream" id="streamC"></pre>
+  </div>
+</section>
+
+<!-- 仓库基本信息 -->
+<section id="metaSection" class="meta-section hidden">
+  <h2>📋 仓库信息</h2>
+  <div id="metaContent" class="meta-grid"></div>
+</section>
+
+<!-- 最终报告 -->
+<section id="reportSection" class="report-section hidden">
+  <h2>📝 体检报告</h2>
+  <div id="reportContent"></div>
+</section>
+
+<footer class="footer">
+  Built with ❤️ using FastAPI + Anthropic Claude
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
