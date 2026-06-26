@@ -250,6 +250,10 @@ body {
 .history-item:hover {
   border-color: var(--accent);
 }
+.history-item.selected {
+  border-color: var(--accent);
+  background: rgba(88, 166, 255, 0.08);
+}
 .history-item-main {
   display: flex;
   align-items: center;
@@ -268,21 +272,27 @@ body {
   color: var(--text-muted);
   font-size: 0.85rem;
 }
-.history-detail {
-  margin-top: 18px;
+.history-entry {
+  display: grid;
+  gap: 8px;
+}
+.history-detail-row {
+  margin-top: 0;
+}
+.history-detail-content {
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg);
-}
-.history-detail-content {
-  margin-top: 10px;
   white-space: pre-wrap;
   word-break: break-word;
   max-height: 360px;
   overflow-y: auto;
   font-size: 0.82rem;
   font-family: "SF Mono", "Fira Code", monospace;
+}
+.history-detail-row.hidden {
+  display: none;
 }
 .meta-section h2 {
   font-size: 1.2rem;

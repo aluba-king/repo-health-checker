@@ -27,8 +27,6 @@ const cancelBtn = document.getElementById("cancelBtn");
 const historySection = document.getElementById("historySection");
 const historyPanel = document.getElementById("historyPanel");
 const historyList = document.getElementById("historyList");
-const historyDetail = document.getElementById("historyDetail");
-const historyDetailContent = document.getElementById("historyDetailContent");
 const toggleHistoryBtn = document.getElementById("toggleHistoryBtn");
 
 const HISTORY_KEY = "repo-health-checker-history";
@@ -36,6 +34,7 @@ let analysisHistory = [];
 let currentRepoName = "";
 let currentEventSource = null;
 let progress = 0;
+let activeHistoryId = null;
 
 function initHistory() {
   const raw = localStorage.getItem(HISTORY_KEY);
@@ -73,35 +72,37 @@ function renderHistory() {
   historySection.classList.remove("hidden");
   historyList.innerHTML = analysisHistory
     .map((item) => {
-      return `<button class="history-item" data-id="${item.id}">
-        <div class="history-item-main">
-          <div class="history-item-title">${escapeHtml(item.repo)}</div>
-          <div class="history-item-score">${escapeHtml(item.score)}</div>
+      const selected = item.id === activeHistoryId;
+      return `<div class="history-entry">
+        <button type="button" class="history-item${selected ? " selected" : ""}" data-id="${item.id}">
+          <div class="history-item-main">
+            <div class="history-item-title">${escapeHtml(item.repo)}</div>
+            <div class="history-item-score">${escapeHtml(item.score)}</div>
+          </div>
+          <div class="history-item-meta">${escapeHtml(formatTimestamp(item.timestamp))}</div>
+        </button>
+        <div class="history-detail-row${selected ? "" : " hidden"}">
+          <pre class="history-detail-content">${escapeHtml(JSON.stringify(item.report, null, 2))}</pre>
         </div>
-        <div class="history-item-meta">${escapeHtml(formatTimestamp(item.timestamp))}</div>
-      </button>`;
+      </div>`;
     })
     .join("");
 
   document.querySelectorAll(".history-item").forEach((button) => {
     button.addEventListener("click", () => {
       const id = Number(button.dataset.id);
-      const record = analysisHistory.find((item) => item.id === id);
-      if (record) {
-        showHistoryDetail(record);
+      if (activeHistoryId === id) {
+        activeHistoryId = null;
+      } else {
+        activeHistoryId = id;
       }
+      renderHistory();
     });
   });
 }
 
 function formatTimestamp(isoString) {
   return new Date(isoString).toLocaleString();
-}
-
-function showHistoryDetail(record) {
-  historyDetail.classList.remove("hidden");
-  historyPanel.classList.remove("collapsed");
-  historyDetailContent.textContent = JSON.stringify(record.report, null, 2);
 }
 
 function toggleHistory() {
