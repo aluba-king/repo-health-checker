@@ -98,14 +98,30 @@ class Orchestrator:
         text_b = agent_results.get("产品价值 Agent", "")
 
         if errors:
-            yield {"type": "error", "content": "; ".join(errors)}
-            if not text_a and not text_b:
-                return
+            error_text = "; ".join(errors)
+            yield {"type": "error", "content": error_text}
 
-        yield {"type": "phase", "phase": "judge", "content": "⚖️ Agent C (总分裁判) 正在综合评判…"}
+        if not text_a.strip() and not text_b.strip():
+            yield {
+                "type": "error",
+                "content": "代码审计和产品价值分析均失败，无法继续汇总最终报告。",
+            }
+            return
 
-        # ---------- 阶段 2：Agent C 汇总 ----------
-        prompt_c = self._build_judge_prompt(repo_data, text_a, text_b)
+        if errors:
+            yield {
+                "type": "phase",
+                "phase": "judge",
+                "content": "⚠️ 部分分析失败，仍继续进入 Agent C 汇总阶段…",
+            }
+        else:
+            yield {"type": "phase", "phase": "judge", "content": "⚖️ Agent C (总分裁判) 正在综合评判…"}
+
+        prompt_c = self._build_judge_prompt(
+            repo_data,
+            text_a or "代码审计失败，未生成详细报告。",
+            text_b or "产品价值评估失败，未生成详细报告。",
+        )
         text_c = ""
         async for event in self.agent_c.run(prompt_c):
             if event["type"] == "agent_done":

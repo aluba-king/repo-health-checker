@@ -24,6 +24,7 @@
       autocomplete="off"
     />
     <button id="analyzeBtn" onclick="startAnalysis()">🔍 开始体检</button>
+    <button id="cancelBtn" class="hidden" onclick="cancelAnalysis()">✖ 取消</button>
   </div>
   <div class="example-hints">
     <span>试试：</span>
@@ -83,8 +84,25 @@
   <div id="reportContent"></div>
 </section>
 
+<section id="historySection" class="history-section hidden">
+  <div class="history-header">
+    <div>
+      <h2>🕘 历史记录</h2>
+      <p class="history-note">保留最近 10 次分析，点击查看完整报告。</p>
+    </div>
+    <button id="toggleHistoryBtn" class="history-toggle">展开/收起</button>
+  </div>
+  <div id="historyPanel" class="history-panel collapsed">
+    <div id="historyList" class="history-list"></div>
+    <div id="historyDetail" class="history-detail hidden">
+      <h3>📄 完整报告</h3>
+      <pre id="historyDetailContent" class="history-detail-content"></pre>
+    </div>
+  </div>
+</section>
+
 <footer class="footer">
-  Built with ❤️ using FastAPI + Anthropic Claude
+  作者：沈天悠 2026.06.26 WebEye产品工程师面试Demo
 </footer>
 
 <script src="app.js"></script>

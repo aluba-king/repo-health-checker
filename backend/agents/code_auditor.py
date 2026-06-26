@@ -36,7 +36,7 @@ SYSTEM_PROMPT = """你是一位资深代码审计专家。你的任务是审查�
 
 
 class CodeAuditor(BaseAgent):
-    def __init__(self, api_key: str, model: str = "claude-sonnet-4-6", base_url: str | None = None):
+    def __init__(self, api_key: str, model: str = "deepseek-chat", base_url: str | None = None):
         super().__init__(
             name="代码审计 Agent",
             system_prompt=SYSTEM_PROMPT,

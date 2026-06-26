@@ -56,7 +56,7 @@ SYSTEM_PROMPT = """你是一位资深技术评审委员会主席。你收到了�
 
 
 class ScoreJudge(BaseAgent):
-    def __init__(self, api_key: str, model: str = "claude-sonnet-4-6", base_url: str | None = None):
+    def __init__(self, api_key: str, model: str = "deepseek-chat", base_url: str | None = None):
         super().__init__(
             name="总分裁判 Agent",
             system_prompt=SYSTEM_PROMPT,

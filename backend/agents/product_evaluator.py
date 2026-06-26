@@ -40,7 +40,7 @@ SYSTEM_PROMPT = """你是一位开源产品经理 & 开发者体验（DX）专�
 
 
 class ProductEvaluator(BaseAgent):
-    def __init__(self, api_key: str, model: str = "claude-sonnet-4-6", base_url: str | None = None):
+    def __init__(self, api_key: str, model: str = "deepseek-chat", base_url: str | None = None):
         super().__init__(
             name="产品价值 Agent",
             system_prompt=SYSTEM_PROMPT,

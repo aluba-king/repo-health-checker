@@ -77,6 +77,13 @@ body {
   transition: background 0.2s, transform 0.1s;
   white-space: nowrap;
 }
+#cancelBtn {
+  background: var(--red);
+  color: #fff;
+}
+#cancelBtn:hover {
+  background: #d64545;
+}
 .input-group button:hover { background: #46a74a; }
 .input-group button:active { transform: scale(0.97); }
 .input-group button:disabled {
@@ -180,6 +187,102 @@ body {
   max-width: 1000px;
   margin: 0 auto 32px;
   padding: 0 24px;
+}
+
+/* ---- History ---- */
+.history-section {
+  max-width: 1000px;
+  margin: 0 auto 32px;
+  padding: 0 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.history-header h2 {
+  font-size: 1.1rem;
+}
+.history-note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+.history-toggle {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.history-panel {
+  transition: max-height 0.25s ease, opacity 0.25s ease;
+}
+.history-panel.collapsed .history-list {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.history-list {
+  display: grid;
+  gap: 10px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+.history-item {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.history-item:hover {
+  border-color: var(--accent);
+}
+.history-item-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.history-item-title {
+  font-weight: 600;
+}
+.history-item-score {
+  color: var(--green);
+  font-weight: 700;
+}
+.history-item-meta {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.history-detail {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.history-detail-content {
+  margin-top: 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow-y: auto;
+  font-size: 0.82rem;
+  font-family: "SF Mono", "Fira Code", monospace;
 }
 .meta-section h2 {
   font-size: 1.2rem;

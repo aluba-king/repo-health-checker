@@ -72,7 +72,7 @@ class GitHubClient:
 
     async def _fetch_meta(self, client: httpx.AsyncClient, owner: str, repo: str) -> RepoMeta:
         resp = await client.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}")
-        resp.raise_for_status()
+        self._check_response(resp)
         data = resp.json()
 
         # 语言分布需要额外请求
@@ -81,6 +81,8 @@ class GitHubClient:
             lang_resp = await client.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}/languages")
             if lang_resp.status_code == 200:
                 languages = lang_resp.json()
+            else:
+                self._check_response(lang_resp)
         except Exception:
             pass
 
@@ -115,7 +117,7 @@ class GitHubClient:
         # 使用 Git Trees API 获取递归树
         # 先获取默认分支
         repo_resp = await client.get(f"{GITHUB_API_BASE}/repos/{owner}/{repo}")
-        repo_resp.raise_for_status()
+        self._check_response(repo_resp)
         default_branch = repo_resp.json().get("default_branch", "main")
 
         # 获取该分支最新的 commit SHA
@@ -186,3 +188,14 @@ class GitHubClient:
             return base64.b64decode(content).decode("utf-8", errors="replace")
         except Exception:
             return None
+
+    def _check_response(self, response: httpx.Response) -> None:
+        if response.status_code == 403:
+            message = response.text
+            if "rate limit" in message.lower():
+                raise httpx.HTTPStatusError(
+                    "GitHub API 403: rate limit exceeded. 请检查 GITHUB_TOKEN 或等待一段时间后重试。",
+                    request=response.request,
+                    response=response,
+                )
+        response.raise_for_status()

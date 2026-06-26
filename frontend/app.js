@@ -23,8 +23,92 @@ const statusA = document.getElementById("statusA");
 const statusB = document.getElementById("statusB");
 const statusC = document.getElementById("statusC");
 
+const cancelBtn = document.getElementById("cancelBtn");
+const historySection = document.getElementById("historySection");
+const historyPanel = document.getElementById("historyPanel");
+const historyList = document.getElementById("historyList");
+const historyDetail = document.getElementById("historyDetail");
+const historyDetailContent = document.getElementById("historyDetailContent");
+const toggleHistoryBtn = document.getElementById("toggleHistoryBtn");
+
+const HISTORY_KEY = "repo-health-checker-history";
+let analysisHistory = [];
+let currentRepoName = "";
 let currentEventSource = null;
 let progress = 0;
+
+function initHistory() {
+  const raw = localStorage.getItem(HISTORY_KEY);
+  if (raw) {
+    try {
+      analysisHistory = JSON.parse(raw) || [];
+    } catch (err) {
+      analysisHistory = [];
+    }
+  }
+  renderHistory();
+}
+
+function saveHistoryRecord(repo, data) {
+  if (!repo) return;
+  const score = data.final_score ?? data.score ?? data.level ?? "未知";
+  const record = {
+    id: Date.now(),
+    repo,
+    score: String(score),
+    timestamp: new Date().toISOString(),
+    report: data,
+  };
+  analysisHistory = [record, ...analysisHistory].slice(0, 10);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(analysisHistory));
+  renderHistory();
+}
+
+function renderHistory() {
+  if (!analysisHistory.length) {
+    historySection.classList.add("hidden");
+    return;
+  }
+
+  historySection.classList.remove("hidden");
+  historyList.innerHTML = analysisHistory
+    .map((item) => {
+      return `<button class="history-item" data-id="${item.id}">
+        <div class="history-item-main">
+          <div class="history-item-title">${escapeHtml(item.repo)}</div>
+          <div class="history-item-score">${escapeHtml(item.score)}</div>
+        </div>
+        <div class="history-item-meta">${escapeHtml(formatTimestamp(item.timestamp))}</div>
+      </button>`;
+    })
+    .join("");
+
+  document.querySelectorAll(".history-item").forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = Number(button.dataset.id);
+      const record = analysisHistory.find((item) => item.id === id);
+      if (record) {
+        showHistoryDetail(record);
+      }
+    });
+  });
+}
+
+function formatTimestamp(isoString) {
+  return new Date(isoString).toLocaleString();
+}
+
+function showHistoryDetail(record) {
+  historyDetail.classList.remove("hidden");
+  historyPanel.classList.remove("collapsed");
+  historyDetailContent.textContent = JSON.stringify(record.report, null, 2);
+}
+
+function toggleHistory() {
+  historyPanel.classList.toggle("collapsed");
+}
+
+toggleHistoryBtn.addEventListener("click", toggleHistory);
 
 // ---- 入口 ----
 function startAnalysis() {
@@ -58,16 +142,32 @@ function startAnalysis() {
 
   currentEventSource.onerror = (e) => {
     console.error("SSE 连接错误:", e);
-    if (currentEventSource) {
-      currentEventSource.close();
-      currentEventSource = null;
-    }
+    closeCurrentSource();
     phaseLabel.textContent = "⚠️ 连接中断，请重试";
+    cancelBtn.classList.add("hidden");
     analyzeBtn.disabled = false;
+    repoUrl.disabled = false;
   };
 
   analyzeBtn.disabled = true;
+  cancelBtn.classList.remove("hidden");
   repoUrl.disabled = true;
+}
+
+function closeCurrentSource() {
+  if (currentEventSource) {
+    currentEventSource.close();
+    currentEventSource = null;
+  }
+}
+
+function cancelAnalysis() {
+  closeCurrentSource();
+  cancelBtn.classList.add("hidden");
+  analyzeBtn.disabled = false;
+  repoUrl.disabled = false;
+  resetUI();
+  phaseLabel.textContent = "✋ 已取消分析";
 }
 
 // ---- 事件处理 ----
@@ -106,6 +206,7 @@ function onPhase(event) {
 }
 
 function onFetchDone(meta) {
+  currentRepoName = meta.full_name || currentRepoName;
   metaSection.classList.remove("hidden");
   renderMeta(meta);
   setProgress(20);
@@ -160,6 +261,8 @@ function onAgentDone(agent) {
 function onResult(data) {
   reportSection.classList.remove("hidden");
   renderReport(data);
+  saveHistoryRecord(currentRepoName, data);
+  cancelBtn.classList.add("hidden");
   analyzeBtn.disabled = false;
   repoUrl.disabled = false;
 }
@@ -315,6 +418,7 @@ function resetUI() {
   metaContent.innerHTML = "";
   reportSection.classList.add("hidden");
   reportContent.innerHTML = "";
+  cancelBtn.classList.add("hidden");
 
   // 清除错误信息
   document.querySelectorAll(".error-msg").forEach(el => el.remove());
@@ -339,3 +443,5 @@ function escapeHtml(str) {
 repoUrl.addEventListener("keydown", (e) => {
   if (e.key === "Enter") startAnalysis();
 });
+
+initHistory();
